@@ -1,0 +1,82 @@
+# Flutter Fitness App - Cursor Rules
+
+## Architecture Principles
+
+This project follows Clean Architecture with a feature-first organization:
+
+### Layer Structure
+- **Presentation Layer**: UI widgets, screens, and Riverpod providers for state management
+- **Domain Layer**: Business entities, repository interfaces, and use cases
+- **Data Layer**: Concrete repository implementations using Supabase
+
+### Dependency Rule
+- All dependencies point inward
+- Presentation Layer depends on Domain Layer
+- Data Layer depends on Domain Layer  
+- Domain Layer depends on nothing external
+
+## Folder Structure
+
+```
+lib/
+├── core/                  # Shared logic, constants, base classes
+│   ├── constants/         # App-wide constants
+│   ├── navigation/        # GoRouter configuration
+│   └── theme/             # Global theme and styling
+├── features/              # Feature modules
+│   ├── auth/              # Authentication feature
+│   │   ├── data/          # Data layer: repository impl, providers
+│   │   ├── domain/        # Domain layer: entities, repository interfaces
+│   │   └── presentation/  # Presentation layer: screens, widgets
+│   └── workouts/          # Workout feature (same structure)
+```
+
+## State Management Patterns
+
+- Use `@riverpod` annotation for all providers
+- Prefer `AsyncNotifierProvider` for async operations
+- Use `StreamProvider` for real-time data (auth state)
+- Keep providers in `data/providers/` directories
+
+## Coding Style and Conventions
+
+- Use `snake_case` for files and directories
+- Use `UpperCamelCase` for class names
+- Use `const` constructors whenever possible
+- Prefer `ConsumerWidget` over `ConsumerStatefulWidget` when possible
+- Use `freezed` for all data models with `fromJson`/`toJson`
+- Use `json_serializable` for JSON serialization
+
+## Supabase Integration
+
+- All database operations go through repository interfaces
+- Use Row Level Security (RLS) for data protection
+- Handle Supabase errors gracefully with try-catch
+- Use Supabase streams for real-time updates
+
+## Navigation
+
+- Use GoRouter for all navigation
+- Implement auth-aware routing with redirect logic
+- Use `context.go()` for navigation
+- Keep route definitions in `core/navigation/router.dart`
+
+## Error Handling
+
+- Always handle async operations with try-catch
+- Show user-friendly error messages in SnackBars
+- Use `AsyncValue` for loading/error states in UI
+- Log errors for debugging
+
+## Code Generation
+
+- Run `dart run build_runner build` after adding new models
+- Use `part` files for generated code
+- Keep generated files in `.gitignore`
+
+## Testing
+
+- Write unit tests for business logic
+- Write widget tests for UI components
+- Mock repository interfaces for testing
+- Test error scenarios and edge cases
