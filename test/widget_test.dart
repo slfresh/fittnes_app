@@ -6,21 +6,30 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import 'package:fitness_app/features/auth/data/providers/auth_providers.dart';
 import 'package:fitness_app/main.dart';
 
+import 'helpers/fakes.dart';
+
 void main() {
-  testWidgets('App loads without crashing', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  setUpAll(() async {
+    await ensureSupabaseInitializedForTests();
+  });
+
+  testWidgets('App loads without crashing', (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: FitnessApp(),
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+        ],
+        child: const FitnessApp(),
       ),
     );
 
-    // Verify that the app loads
+    await tester.pump();
     expect(find.byType(MaterialApp), findsOneWidget);
   });
 }

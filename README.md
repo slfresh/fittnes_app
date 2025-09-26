@@ -104,6 +104,7 @@ The application uses a PostgreSQL database with the following key tables:
 - **Build Runner**: Code generation
 - **Flutter Lints**: Code quality
 - **Cursor IDE**: AI-assisted development
+- **Mocktail**: Lightweight mocking for unit tests
 
 ## 🎯 Features
 
@@ -113,6 +114,9 @@ The application uses a PostgreSQL database with the following key tables:
 - ✅ Clean architecture foundation
 - ✅ Supabase integration
 - ✅ Riverpod state management
+- ✅ Workout builder draft UI with controller + integration tests
+- ✅ Theming refresh for home/login flows
+- ✅ Unit/widget tests covering draft controller, workouts UI, routing logic
 
 ### Planned Features
 - 🔄 Workout creation and management
@@ -121,12 +125,26 @@ The application uses a PostgreSQL database with the following key tables:
 - 📱 Mobile-optimized UI
 - 🧪 Comprehensive testing
 
-## 🧪 Development Workflow
+## 📈 Recent Updates
+
+- Implemented a workout builder screen powered by a `WorkoutDraftController`, including unit and integration tests for adding/editing sets and scheduling.
+- Hardened auth-aware routing by extracting helper logic and adding splash → login/home widget tests.
+- Added Supabase configuration tests to guarantee env/redirect fallbacks.
+- Wrapped Supabase auth repository with new unit tests (using `mocktail`) and allowed dependency injection for easier mocking.
+- Refreshed login and home screens to match the vibrant theme and fixed keyboard-safe layout issues.
+
+## 🔧 Development Workflow
 
 ### Code Generation
 After adding new models or providers:
 ```bash
 dart run build_runner build
+```
+
+### Testing
+Run the full automated suite (unit + widget + integration):
+```bash
+flutter test
 ```
 
 ### State Management
@@ -175,3 +193,10 @@ For questions or issues:
 ---
 
 **Built with ❤️ using Flutter, Supabase, and Clean Architecture**
+
+## 🔜 Next Steps
+
+- Extend workout builder coverage to mock date/time pickers and verify scheduling UX end-to-end.
+- Add Supabase workout repository tests to protect table names and CRUD operations.
+- Build dashboard stats and quick-action widgets backed by real data.
+- Wire up OAuth deep-link handling and add integration smoke tests per platform.

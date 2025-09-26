@@ -3,21 +3,24 @@ import '../../auth/domain/repositories/auth_repository.dart';
 import './supabase_redirects.dart';
 
 class SupabaseAuthRepository implements IAuthRepository {
-  final SupabaseClient _client = Supabase.instance.client;
+  SupabaseAuthRepository({SupabaseClient? client})
+      : _client = client;
+
+  SupabaseClient? _client;
 
   @override
   Stream<User?> getAuthStateStream() =>
-      _client.auth.onAuthStateChange.map((data) => data.session?.user);
+      _instance.auth.onAuthStateChange.map((data) => data.session?.user);
 
   @override
-  User? getCurrentUser() => _client.auth.currentUser;
+  User? getCurrentUser() => _instance.auth.currentUser;
 
   @override
   Future<AuthResponse> signInWithEmail({
     required String email,
     required String password,
   }) =>
-      _client.auth.signInWithPassword(
+      _instance.auth.signInWithPassword(
         email: email,
         password: password,
       );
@@ -27,7 +30,7 @@ class SupabaseAuthRepository implements IAuthRepository {
     required String email,
     required String password,
   }) async {
-    return _client.auth.signUp(
+    return _instance.auth.signUp(
       email: email,
       password: password,
       emailRedirectTo: SupabaseAuthRedirects.confirmationUrl,
@@ -36,7 +39,7 @@ class SupabaseAuthRepository implements IAuthRepository {
 
   @override
   Future<bool> signInWithGoogle() {
-    return _client.auth.signInWithOAuth(
+    return _instance.auth.signInWithOAuth(
       OAuthProvider.google,
       redirectTo: SupabaseAuthRedirects.confirmationUrl,
     );
@@ -44,11 +47,13 @@ class SupabaseAuthRepository implements IAuthRepository {
 
   @override
   Future<void> signOut() async {
-    await _client.auth.signOut();
+    await _instance.auth.signOut();
   }
 
   @override
   Future<void> resetPassword(String email) async {
-    await _client.auth.resetPasswordForEmail(email);
+    await _instance.auth.resetPasswordForEmail(email);
   }
+
+  SupabaseClient get _instance => _client ?? Supabase.instance.client;
 }

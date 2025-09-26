@@ -1,33 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'core/constants/supabase_config.dart';
 import 'core/navigation/router.dart';
+import 'core/theme/app_theme.dart';
 
-void main() async {
+void main({bool disableSupabase = false}) async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  try {
-    // Initialize Supabase with proper error handling
+  if (!disableSupabase && !kIsWeb) {
     await Supabase.initialize(
       url: SupabaseConfig.effectiveUrl,
       anonKey: SupabaseConfig.effectiveAnonKey,
     );
-
-    if (SupabaseConfig.usingPlaceholders) {
-      debugPrint('⚠️ Supabase credentials missing; falling back to local defaults');
-    } else if (SupabaseConfig.isLocalDevelopment) {
-      debugPrint('🚀 Using local Supabase development server');
-    } else {
-      debugPrint('🚀 Connected to Supabase project');
-    }
-  } catch (e) {
-    debugPrint('❌ Failed to initialize Supabase: $e');
-    debugPrint('💡 Provide SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define or .env file');
-    // Continue running the app even if Supabase fails to initialize
-    // This allows the app to show helpful error messages
   }
-  
   runApp(
     const ProviderScope(
       child: FitnessApp(),
@@ -41,13 +27,13 @@ class FitnessApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    final theme = buildAppTheme();
     
     return MaterialApp.router(
       title: 'Fitness App',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      theme: theme,
+      darkTheme: theme,
+      themeMode: ThemeMode.dark,
       routerConfig: router,
     );
   }

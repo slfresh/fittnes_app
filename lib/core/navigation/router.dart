@@ -4,6 +4,21 @@ import '../../features/auth/data/providers/auth_providers.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/workouts/presentation/screens/home_screen.dart';
+import '../../features/workouts/presentation/screens/workout_builder_screen.dart';
+
+String? resolveAuthRedirect({
+  required AsyncValue authState,
+  required String matchedLocation,
+}) {
+  final isLoggedIn = authState.asData?.value != null;
+  final isLoggingIn = matchedLocation == '/login';
+  final isSplash = matchedLocation == '/splash';
+
+  if (isSplash) return null;
+  if (!isLoggedIn && !isLoggingIn) return '/login';
+  if (isLoggedIn && isLoggingIn) return '/home';
+  return null;
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -23,22 +38,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/home',
         builder: (context, state) => const HomeScreen(),
       ),
+      GoRoute(
+        path: '/workout-builder',
+        builder: (context, state) => const WorkoutBuilderScreen(),
+      ),
     ],
-    redirect: (context, state) {
-      final isLoggedIn = authState.asData?.value != null;
-      final isLoggingIn = state.matchedLocation == '/login';
-      final isSplash = state.matchedLocation == '/splash';
-
-      // If we're on splash screen, let it handle the navigation
-      if (isSplash) return null;
-
-      // If user is not logged in and not on login screen, redirect to login
-      if (!isLoggedIn && !isLoggingIn) return '/login';
-
-      // If user is logged in and on login screen, redirect to home
-      if (isLoggedIn && isLoggingIn) return '/home';
-
-      return null; // No redirect needed
-    },
+    redirect: (context, state) => resolveAuthRedirect(
+      authState: authState,
+      matchedLocation: state.matchedLocation,
+    ),
   );
 });
